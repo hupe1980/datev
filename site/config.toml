@@ -1,0 +1,36 @@
+base_url = "https://hupe1980.github.io/datev"
+title = "datev"
+description = "Write and read DATEV booking batches (EXTF Buchungsstapel) in Rust: checked against DATEV's rules, Windows-1252, integer cents, byte-identical round trip, Formatversion 9–13."
+default_language = "en"
+author = "hupe1980"
+
+compile_sass = false
+build_search_index = false
+generate_feeds = false
+minify_html = true
+
+[link_checker]
+internal_level = "error"
+
+[markdown]
+insert_anchor_links = "right"
+smart_punctuation = false
+bottom_footnotes = true
+
+[markdown.highlighting]
+style = "class"
+light_theme = "ayu-light"
+dark_theme = "ayu-dark"
+
+[extra]
+title_long = "datev: DATEV EXTF booking batches (Buchungsstapel) in Rust"
+msrv = "1.88"
+# The crate version and the date the site was last checked against DATEV's documentation;
+# both appear in the structured data. Update them with each release.
+version = "0.1.0"
+reviewed = "2026-12-11"
+repository = "https://github.com/hupe1980/datev"
+crate_name = "datev"
+crates_io = "https://crates.io/crates/datev"
+docs_rs = "https://docs.rs/datev"
+license = "MIT OR Apache-2.0"

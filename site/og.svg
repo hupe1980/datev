@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#14161a"/>
+  <rect x="80" y="86" width="96" height="96" rx="21" fill="#4338ca"/>
+  <g stroke="#fff" stroke-width="7" stroke-linecap="round"><path d="M104 116h48M104 134h48M104 152h30"/></g>
+  <path d="M128 104v60" stroke="#fff" stroke-width="5" stroke-opacity=".55"/>
+  <text x="200" y="160" font-family="Helvetica, Arial, sans-serif" font-size="84" font-weight="700" fill="#fbfbfa">datev</text>
+  <text x="80" y="300" font-family="Helvetica, Arial, sans-serif" font-size="52" font-weight="700" fill="#fbfbfa">DATEV booking batches (EXTF) in Rust</text>
+  <text x="80" y="372" font-family="Helvetica, Arial, sans-serif" font-size="52" font-weight="700" fill="#818cf8">— written to the rules, read to the byte</text>
+  <text x="80" y="470" font-family="Helvetica, Arial, sans-serif" font-size="32" fill="#a1a1aa">Buchungsstapel · Formatversion 9–13 · Windows-1252 · CR LF</text>
+  <text x="80" y="520" font-family="Helvetica, Arial, sans-serif" font-size="32" fill="#a1a1aa">integer cents · errors name line and field · no_std · fuzzed</text>
+</svg>

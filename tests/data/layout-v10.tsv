@@ -1,0 +1,122 @@
+number	label	type	length	decimals	necessary
+1	Umsatz (ohne Soll/Haben-Kz)	Betrag	10	2	1
+2	Soll/Haben-Kennzeichen	Text	1	0	1
+3	WKZ Umsatz	Text	3	0	0
+4	Kurs	Zahl	5	6	0
+5	Basis-Umsatz	Betrag	10	2	0
+6	WKZ Basis-Umsatz	Text	3	0	0
+7	Kontonummer	Konto	9	0	1
+8	Gegenkonto (ohne BU-Schlüssel)	Konto	9	0	1
+9	BU-Schlüssel	Text	4	0	0
+10	Belegdatum	Datum	8	0	1
+11	Belegfeld 1	Text	36	0	0
+12	Belegfeld 2	Text	12	0	0
+13	Skonto	Betrag	8	2	0
+14	Buchungstext	Text	60	0	0
+15	Postensperre	Zahl	1	0	0
+16	Diverse Adressnummer	Text	9	0	0
+17	Geschäftspartnerbank	Zahl	3	0	0
+18	Sachverhalt	Zahl	2	0	0
+19	Zinssperre	Zahl	1	0	0
+20	Beleglink	Text	210	0	0
+21	Beleginfo - Art 1	Text	20	0	0
+22	Beleginfo - Inhalt 1	Text	210	0	0
+23	Beleginfo - Art 2	Text	20	0	0
+24	Beleginfo - Inhalt 2	Text	210	0	0
+25	Beleginfo - Art 3	Text	20	0	0
+26	Beleginfo - Inhalt 3	Text	210	0	0
+27	Beleginfo - Art 4	Text	20	0	0
+28	Beleginfo - Inhalt 4	Text	210	0	0
+29	Beleginfo - Art 5	Text	20	0	0
+30	Beleginfo - Inhalt 5	Text	210	0	0
+31	Beleginfo - Art 6	Text	20	0	0
+32	Beleginfo - Inhalt 6	Text	210	0	0
+33	Beleginfo - Art 7	Text	20	0	0
+34	Beleginfo - Inhalt 7	Text	210	0	0
+35	Beleginfo - Art 8	Text	20	0	0
+36	Beleginfo - Inhalt 8	Text	210	0	0
+37	Kost 1 - Kostenstelle	Text	36	0	0
+38	Kost 2 - Kostenstelle	Text	36	0	0
+39	Kost-Menge	Zahl	12	4	0
+40	EU-Land u. UStID	Text	15	0	0
+41	EU-Steuersatz	Zahl	2	2	0
+42	Abw. Versteuerungsart	Text	1	0	0
+43	Sachverhalt L+L	Zahl	3	0	0
+44	Funktionsergänzung L+L	Zahl	3	0	0
+45	BU 49 Hauptfunktionstyp	Zahl	1	0	0
+46	BU 49 Hauptfunktionsnummer	Zahl	2	0	0
+47	BU 49 Funktionsergänzung	Zahl	3	0	0
+48	Zusatzinformation - Art 1	Text	20	0	0
+49	Zusatzinformation- Inhalt 1	Text	210	0	0
+50	Zusatzinformation - Art 2	Text	20	0	0
+51	Zusatzinformation- Inhalt 2	Text	210	0	0
+52	Zusatzinformation - Art 3	Text	20	0	0
+53	Zusatzinformation- Inhalt 3	Text	210	0	0
+54	Zusatzinformation - Art 4	Text	20	0	0
+55	Zusatzinformation- Inhalt 4	Text	210	0	0
+56	Zusatzinformation - Art 5	Text	20	0	0
+57	Zusatzinformation- Inhalt 5	Text	210	0	0
+58	Zusatzinformation - Art 6	Text	20	0	0
+59	Zusatzinformation- Inhalt 6	Text	210	0	0
+60	Zusatzinformation - Art 7	Text	20	0	0
+61	Zusatzinformation- Inhalt 7	Text	210	0	0
+62	Zusatzinformation - Art 8	Text	20	0	0
+63	Zusatzinformation- Inhalt 8	Text	210	0	0
+64	Zusatzinformation - Art 9	Text	20	0	0
+65	Zusatzinformation- Inhalt 9	Text	210	0	0
+66	Zusatzinformation - Art 10	Text	20	0	0
+67	Zusatzinformation- Inhalt 10	Text	210	0	0
+68	Zusatzinformation - Art 11	Text	20	0	0
+69	Zusatzinformation- Inhalt 11	Text	210	0	0
+70	Zusatzinformation - Art 12	Text	20	0	0
+71	Zusatzinformation- Inhalt 12	Text	210	0	0
+72	Zusatzinformation - Art 13	Text	20	0	0
+73	Zusatzinformation- Inhalt 13	Text	210	0	0
+74	Zusatzinformation - Art 14	Text	20	0	0
+75	Zusatzinformation- Inhalt 14	Text	210	0	0
+76	Zusatzinformation - Art 15	Text	20	0	0
+77	Zusatzinformation- Inhalt 15	Text	210	0	0
+78	Zusatzinformation - Art 16	Text	20	0	0
+79	Zusatzinformation- Inhalt 16	Text	210	0	0
+80	Zusatzinformation - Art 17	Text	20	0	0
+81	Zusatzinformation- Inhalt 17	Text	210	0	0
+82	Zusatzinformation - Art 18	Text	20	0	0
+83	Zusatzinformation- Inhalt 18	Text	210	0	0
+84	Zusatzinformation - Art 19	Text	20	0	0
+85	Zusatzinformation- Inhalt 19	Text	210	0	0
+86	Zusatzinformation - Art 20	Text	20	0	0
+87	Zusatzinformation- Inhalt 20	Text	210	0	0
+88	Stück	Zahl	8	0	0
+89	Gewicht	Zahl	8	2	0
+90	Zahlweise	Zahl	2	0	0
+91	Forderungsart	Text	10	0	0
+92	Veranlagungsjahr	Zahl	4	0	0
+93	Zugeordnete Fälligkeit	Datum	8	0	0
+94	Skontotyp	Zahl	1	0	0
+95	Auftragsnummer	Text	30	0	0
+96	Buchungstyp (Anzahlungen)	Text	2	0	0
+97	USt-Schlüssel (Anzahlungen)	Zahl	2	0	0
+98	EU-Land (Anzahlungen)	Text	2	0	0
+99	Sachverhalt L+L (Anzahlungen)	Zahl	3	0	0
+100	EU-Steuersatz (Anzahlungen)	Zahl	2	2	0
+101	Erlöskonto (Anzahlungen)	Konto	9	0	0
+102	Herkunft-Kz	Text	2	0	0
+103	Buchungs GUID	Text	36	0	0
+104	Kost-Datum	Datum	8	0	0
+105	SEPA-Mandatsreferenz	Text	35	0	0
+106	Skontosperre	Zahl	1	0	0
+107	Gesellschaftername	Text	76	0	0
+108	Beteiligtennummer	Zahl	4	0	0
+109	Identifikationsnummer	Text	11	0	0
+110	Zeichnernummer	Text	20	0	0
+111	Postensperre bis	Datum	8	0	0
+112	Bezeichnung SoBil-Sachverhalt	Text	30	0	0
+113	Kennzeichen SoBil-Buchung	Zahl	2	0	0
+114	Festschreibung	Zahl	1	0	0
+115	Leistungsdatum	Datum	8	0	0
+116	Datum Zuord. Steuerperiode	Datum	8	0	0
+117	Fälligkeit	Datum	8	0	0
+118	Generalumkehr (GU)	Text	1	0	0
+119	Steuersatz	Zahl	2	2	0
+120	Land	Text	2	0	0
+121	Abrechnungsreferenz	Text	50	0	0

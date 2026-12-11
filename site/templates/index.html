@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+
+{% block structured_data %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "name": {{ config.title | json_encode | safe }},
+      "url": {{ (config.base_url ~ "/") | json_encode | safe }},
+      "description": {{ config.description | json_encode | safe }},
+      "inLanguage": "en"
+    },
+    {
+      "@type": "SoftwareSourceCode",
+      "name": {{ config.extra.crate_name | json_encode | safe }},
+      "description": {{ config.description | json_encode | safe }},
+      "codeRepository": {{ config.extra.repository | json_encode | safe }},
+      "programmingLanguage": "Rust",
+      "runtimePlatform": "Rust {{ config.extra.msrv }} or newer",
+      "softwareVersion": {{ config.extra.version | json_encode | safe }},
+      "dateModified": {{ config.extra.reviewed | json_encode | safe }},
+      "license": ["https://spdx.org/licenses/MIT.html", "https://spdx.org/licenses/Apache-2.0.html"],
+      "url": {{ (config.base_url ~ "/") | json_encode | safe }},
+      "keywords": "DATEV, DATEV-Format, EXTF, DTVF, Buchungsstapel, Buchungsdatenservice, Steuerberater, Finanzbuchhaltung, Windows-1252, Rust, no_std, CSV export, bookkeeping, accounting"
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {% for item in section.extra.faq %}{
+          "@type": "Question",
+          "name": {{ item.q | json_encode | safe }},
+          "acceptedAnswer": { "@type": "Answer", "text": {{ item.a | json_encode | safe }} }
+        }{% if not loop.last %},{% endif %}{% endfor %}
+      ]
+    }
+  ]
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <section class="hero">
+    <div class="hero-text">
+    <p class="eyebrow">Rust crate · German bookkeeping · MIT or Apache-2.0</p>
+    <h1>DATEV booking batches, <span class="accent">written to the rules, read to the byte</span></h1>
+    <p class="lede">Hand your bookings to the tax adviser as the <code>EXTF</code> file DATEV
+      imports, and read what comes back. Every field is checked against DATEV's rules before
+      it is written; every file read writes back identical.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="{{ get_url(path='@/docs/getting-started.md') }}">Get started</a>
+      <a class="btn" href="{{ get_url(path='@/docs/format.md') }}">The format</a>
+      <a class="btn" href="{{ config.extra.repository }}">GitHub</a>
+    </div>
+    <pre class="install"><code>cargo add datev</code></pre>
+    </div>
+    <figure class="file" aria-labelledby="file-caption">
+      <figcaption id="file-caption"><strong>Three kinds of line.</strong> What <code>Batch::to_bytes</code> writes for one invoice.</figcaption>
+      <ol>
+        <li><code class="line">"<b>EXTF</b>";700;21;"Buchungsstapel";13;20280301093000000;;"";"";"";<b>29098;55003</b>;<b>20280101</b>;<b>4</b>;<b>20280201;20280229</b>;"";"";1;0;<b>1</b>;"EUR";…</code>
+          <span><strong>Header.</strong> Adviser and client, fiscal year, account length, period, Festschreibung.</span></li>
+        <li><code class="line">Umsatz (ohne Soll/Haben-Kz);Soll/Haben-Kennzeichen;WKZ Umsatz;Kurs;…</code>
+          <span><strong>Column headings.</strong> 125 of them in Formatversion 13.</span></li>
+        <li><code class="line"><b>119,00</b>;"<b>S</b>";"";;;"";<b>10001</b>;<b>8400</b>;"3";<b>2902</b>;"RE-2028-17";"";;"Rechnung 17";…</code>
+          <span><strong>One booking.</strong> Amount, side, account, contra account, Belegdatum, document, text.</span></li>
+      </ol>
+      <p class="legend">Windows-1252 · CR LF after every line · text quoted, quotes doubled</p>
+    </figure>
+  </section>
+
+  <ul class="stats" aria-label="At a glance">
+    {% for s in section.extra.stats %}<li><strong>{{ s.value }}</strong><span>{{ s.label }}</span></li>{% endfor %}
+  </ul>
+
+  <section aria-labelledby="how">
+    <h2 id="how">Four calls</h2>
+    <ol class="steps">
+      <li><strong><code>Header::new</code></strong><span>client, fiscal year, account length, period, Festschreibung, creation time: nothing guessed</span></li>
+      <li><strong><code>Batch::new</code></strong><span>checks the header as DATEV will</span></li>
+      <li><strong><code>Batch::push</code></strong><span>checks each booking against the header: date in period, account length, characters, lengths</span></li>
+      <li><strong><code>Batch::to_bytes</code></strong><span>the file, which cannot fail any more</span></li>
+    </ol>
+  </section>
+
+  <div class="split">
+    <section>
+      <h2 id="write">Write a month</h2>
+      <p>One header, one call per booking, one write.</p>
+{{ load_data(path="includes/snippet-write.md", format="plain") | markdown | safe }}
+    </section>
+    <section>
+      <h2 id="read">Read any batch</h2>
+      <p>EXTF or DTVF, Formatversion 9 to 13, back to the byte.</p>
+{{ load_data(path="includes/snippet-read.md", format="plain") | markdown | safe }}
+    </section>
+  </div>
+
+  <section aria-labelledby="why">
+    <h2 id="why">Built for files that move money</h2>
+    <div class="grid features">
+      <div class="card"><h3>Refused, never repaired</h3><p>A text too long is not cut, a <code>ł</code> is not turned into <code>?</code>. The error names the line, the field number and DATEV's field name: <code>line 7, field 11 (Belegfeld 1)</code>.</p></div>
+      <div class="card"><h3>Integer cents</h3><p>Amounts are whole cents, written with a decimal comma and two decimals. No float anywhere in the library; CI checks.</p></div>
+      <div class="card"><h3>Exact round trip</h3><p>Read a file and write it back: the same bytes, including fields the crate does not model and the quirks of DATEV's own sample.</p></div>
+      <div class="card"><h3>Windows-1252, really</h3><p>Not Latin-1: <code>€</code> is <code>0x80</code>, <code>„</code> is <code>0x84</code>. UTF-8 is read when it carries a byte order mark, as DATEV does.</p></div>
+      <div class="card"><h3>Reconciliation built in</h3><p><code>turnover()</code> gives debit and credit per account as DATEV posts them, Generalumkehr included.</p></div>
+      <div class="card"><h3>Safe on any input</h3><p>The reader never panics, runs in linear time and allocates a small multiple of its input. Fuzzed. <code>no_std</code>, no dependency.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="docs">
+    <h2 id="docs">Documentation</h2>
+    <div class="grid">
+      {% set docs = get_section(path="docs/_index.md") %}
+      {% for p in docs.pages %}
+      <a class="card card-link" href="{{ p.permalink }}"><h3>{{ p.title }}</h3><p>{{ p.description }}</p></a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section aria-labelledby="faq" class="faq">
+    <h2 id="faq">Questions</h2>
+    {% for item in section.extra.faq %}
+    <details><summary>{{ item.q }}</summary><p>{{ item.a }}</p></details>
+    {% endfor %}
+  </section>
+
+  <section class="closing">
+    <h2>Hand over a month the adviser imports the first time</h2>
+    <div class="cta">
+      <a class="btn btn-primary" href="{{ get_url(path='@/docs/getting-started.md') }}">Get started</a>
+      <a class="btn" href="{{ config.extra.docs_rs }}">API reference</a>
+    </div>
+  </section>
+</div>
+{% endblock %}

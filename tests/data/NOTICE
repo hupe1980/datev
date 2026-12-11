@@ -1,0 +1,13 @@
+Test fixtures. Retrieved 2026-12-11. Used as test data only; not part of the published crate.
+
+EXTF_Buchungsstapel.csv   DATEV eG, "Musterdaten DATEV-Format", sample dated 18.06.2025,
+                          https://developer.datev.de/assets/Musterdaten_DATEV_Format_0_7f9322b9cc.zip
+                          sha256 25009cb9c4a45638… (as published: UTF-8 without BOM)
+layout-v9.tsv … v13.tsv   cut from DATEV eG, "DATEV-Format Prüfprogramm" 2.2.3.0 (built 2026-03-02),
+                          Formate/Format_Buchungsstapel{_820,_910,_928,_1126,}.xml: Label, FormatType,
+                          Length, DecimalPlaces, Necessary per field,
+                          https://developer.datev.de/assets/Datev_Format_Pruefprogramm_2_2_3_0_76439824cb.zip
+cp1252.tsv                Windows-1252 byte → Unicode code point, from Python's cp1252 codec (generated
+                          from Unicode's CP1252.TXT); "-" marks the five unassigned bytes.
+telco_EXTF_example.csv    hupe1980/telco, samples/finance/EXTF_example.csv (MIT OR Apache-2.0):
+                          a synthetic November 2026.
