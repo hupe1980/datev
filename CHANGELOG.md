@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 (2026-12-12)
+
+- `Batch::check(field, text)`: whether `push` would take a value in one booking field of this
+  batch, with the same rule; the error names the field and no line.
+- Breaking: for a booking with several faults, `push` and `read` report the fault in the
+  lowest field number first.
+
 ## 0.1.0 (2026-12-11)
 
 The booking batch (EXTF Buchungsstapel, Formatkategorie 21).

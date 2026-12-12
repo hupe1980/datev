@@ -7,9 +7,10 @@ use crate::layout;
 
 /// Why a batch, a booking or a file was refused.
 ///
-/// Every error names the line of the file it concerns (1 is the header, 2 the column headings,
-/// 3 the first booking; for a booking being pushed, the line it would have), the field by
-/// DATEV's number and name, and what was expected. It never repeats a field's content beyond
+/// An error names the line of the file it concerns (1 is the header, 2 the column headings,
+/// 3 the first booking; for a booking being pushed, the line it would have; none for
+/// [`Batch::check`](crate::Batch::check)), the field by DATEV's number and name, and what was
+/// expected. It never repeats a field's content beyond
 /// the one character at fault, so it can be logged without leaking booking texts.
 ///
 /// ```
@@ -135,7 +136,7 @@ pub enum ErrorKind {
     TooManyBookings,
     /// [`Booking::set`](crate::Booking::set) on a field the constructor owns (1, 2, 7, 8, 10).
     Constructor,
-    /// [`Booking::set`](crate::Booking::set) on a field number the batch's Formatversion lacks.
+    /// A field number the batch's Formatversion lacks.
     NoSuchField {
         /// The number of fields of the batch.
         count: usize,
@@ -153,6 +154,11 @@ pub enum ErrorKind {
 impl Error {
     pub(crate) const fn new(kind: ErrorKind) -> Self {
         Self { line: None, field: None, kind }
+    }
+
+    /// An error about one value, outside any line.
+    pub(crate) const fn of(field: u8, kind: ErrorKind) -> Self {
+        Self { line: None, field: Some(field), kind }
     }
 
     pub(crate) const fn at(line: u32, field: Option<u8>, kind: ErrorKind) -> Self {

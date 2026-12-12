@@ -111,6 +111,42 @@ impl Batch {
         Ok(())
     }
 
+    /// Whether [`push`](Self::push) would take `text` in booking field `field` (1–125) of this
+    /// batch: the same rule, without a booking. Pick a fallback per field before pushing.
+    ///
+    /// ```
+    /// # use datev::{Amount, Batch, Booking, Client, Date, Header, Lock, Period, Timestamp};
+    /// # let header = Header::new(Client::new(29098, 55003), Date::ymd(2028, 1, 1)?, 4,
+    /// #     Period::month(2028, 2)?, Lock::Final, Timestamp::new(Date::ymd(2028, 3, 1)?, 9, 30, 0, 0)?);
+    /// let mut batch = Batch::new(header)?;
+    /// let reference = "Übergabe 7";
+    /// let document = if batch.check(11, reference).is_ok() { reference } else { "UE-7" };
+    /// assert_eq!(document, "UE-7"); // Belegfeld 1 takes A–Z a–z 0–9 _ $ & % * + - /
+    ///
+    /// batch.push(
+    ///     Booking::debit(1200, 8400, Amount::cents(100), Date::ymd(2028, 2, 1)?)
+    ///         .with_document(document)
+    ///         .with_text(reference),
+    /// )?;
+    /// # Ok::<(), datev::Error>(())
+    /// ```
+    ///
+    /// `text` is DATEV's text, unquoted, as for [`Booking::set`]; empty leaves the field empty.
+    /// The batch decides: its encoding (a batch read from UTF-8 takes `ł`, a new one does not),
+    /// its Sachkontenlänge (fields 7, 8), its period (field 10, `TTMM`) and its field count.
+    /// Rules between two fields — Leistungsdatum with Datum Zuord. Steuerperiode — are checked
+    /// by `push`.
+    ///
+    /// # Errors
+    ///
+    /// The error `push` would report for this value, naming the field but no line:
+    /// `field 11 (Belegfeld 1): 'Ü' at position 1 is not allowed here`. Empty text is
+    /// [`ErrorKind::Required`] for fields 1, 2, 7, 8 and 10.
+    pub fn check(&self, field: u8, text: &str) -> Result<()> {
+        check_cell(&self.header, self.field_count(), self.encoding, field, text, Mode::Write)
+            .map_err(|kind| Error::of(field, kind))
+    }
+
     fn outside(&self, line: u32) -> Error {
         let period = self.header.period();
         Error::at(line, Some(10), ErrorKind::OutsidePeriod { from: period.from(), to: period.to() })
@@ -340,53 +376,73 @@ fn check_row(
 ) -> Result<Date> {
     let at = |field: u8, kind| Error::at(line, Some(field), kind);
     for cell in row.iter() {
-        if usize::from(cell.field) > count {
-            return Err(at(cell.field, ErrorKind::NoSuchField { count }));
-        }
-        if cell.field == 10 {
-            continue;
-        }
-        check::field(cell.field, cell.text, mode).map_err(|kind| at(cell.field, kind))?;
-        if mode == Mode::Write
-            && encoding == Encoding::Windows1252
-            && let Some(kind) = syntax::unencodable(cell.text)
-        {
-            return Err(at(cell.field, kind));
-        }
+        check_cell(header, count, encoding, cell.field, cell.text, mode)
+            .map_err(|kind| at(cell.field, kind))?;
     }
-    let get = |field: u8| row.get(field);
-    for field in [1, 2, 7, 8, 10] {
-        if get(field).is_none() {
+    for field in REQUIRED {
+        if row.get(field).is_none() {
             return Err(at(field, ErrorKind::Required));
         }
     }
-    if !matches!(get(2), Some("S" | "H")) {
-        return Err(at(2, ErrorKind::Format { expected: "S or H" }));
-    }
-    if get(1).and_then(check::cents) == Some(0) {
-        return Err(at(1, ErrorKind::Format { expected: "an amount other than 0,00" }));
-    }
-    let max = header.account_length().saturating_add(1);
-    for field in [7, 8] {
-        if get(field).is_some_and(|t| t.len() > usize::from(max)) {
-            return Err(at(field, ErrorKind::AccountLength { max }));
-        }
-    }
-    let period = header.period();
-    let date = get(10)
-        .and_then(check::day_month)
-        .ok_or_else(|| at(10, ErrorKind::Format { expected: "a date TTMM" }))
-        .and_then(|(day, month)| {
-            period
-                .resolve(day, month)
-                .ok_or_else(|| at(10, ErrorKind::OutsidePeriod { from: period.from(), to: period.to() }))
-        })?;
     if mode == Mode::Write {
-        match (get(115), get(116)) {
+        match (row.get(115), row.get(116)) {
             (Some(_), None) => return Err(at(115, ErrorKind::Requires { other: 116 })),
             (None, Some(_)) => return Err(at(116, ErrorKind::Requires { other: 115 })),
             _ => {}
         }
     }
-    Ok(date)
+    // Checked above: present, a TTMM inside the period.
+    row.get(10)
+        .and_then(check::day_month)
+        .and_then(|(day, month)| header.period().resolve(day, month))
+        .ok_or_else(|| at(10, ErrorKind::Format { expected: "a date TTMM" }))
+}
+
+/// The fields every booking line has: Umsatz, Soll/Haben, Konto, Gegenkonto, Belegdatum.
+const REQUIRED: [u8; 5] = [1, 2, 7, 8, 10];
+
+/// Every rule about one value of booking field `field`: push, read and [`Batch::check`] share
+/// it. Rules between fields stay in [`check_row`].
+fn check_cell(
+    header: &Header,
+    count: usize,
+    encoding: Encoding,
+    field: u8,
+    text: &str,
+    mode: Mode,
+) -> core::result::Result<(), ErrorKind> {
+    if field == 0 || usize::from(field) > count {
+        return Err(ErrorKind::NoSuchField { count });
+    }
+    if text.is_empty() {
+        return if REQUIRED.contains(&field) { Err(ErrorKind::Required) } else { Ok(()) };
+    }
+    match field {
+        1 => {
+            check::field(field, text, mode)?;
+            if check::cents(text) == Some(0) {
+                return Err(ErrorKind::Format { expected: "an amount other than 0,00" });
+            }
+        }
+        2 if !matches!(text, "S" | "H") => return Err(ErrorKind::Format { expected: "S or H" }),
+        7 | 8 => {
+            check::field(field, text, mode)?;
+            let max = header.account_length().saturating_add(1);
+            if text.len() > usize::from(max) {
+                return Err(ErrorKind::AccountLength { max });
+            }
+        }
+        10 => {
+            let period = header.period();
+            let (day, month) = check::day_month(text).ok_or(ErrorKind::Format { expected: "a date TTMM" })?;
+            if period.resolve(day, month).is_none() {
+                return Err(ErrorKind::OutsidePeriod { from: period.from(), to: period.to() });
+            }
+        }
+        _ => check::field(field, text, mode)?,
+    }
+    match syntax::unencodable(text) {
+        Some(kind) if mode == Mode::Write && encoding == Encoding::Windows1252 => Err(kind),
+        _ => Ok(()),
+    }
 }

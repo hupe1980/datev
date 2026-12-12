@@ -9,12 +9,13 @@ search_title = "datev errors: line, field and DATEV field name"
 
 One type, `Error`, with `line()`, `field()`, `field_name()` and `kind()`. Lines count from the
 file's first: 1 is the header, 2 the column headings, 3 the first booking. For `push`, the line
-is the one the booking would have.
+is the one the booking would have; `check` names no line.
 
 ```text
 line 3, field 11 (Belegfeld 1): ' ' at position 3 is not allowed here
 line 1, field 18 (Diktatkürzel): expected two or four capital letters
 line 5, field 10 (Belegdatum): outside the period 2028-02-01 – 2028-02-29
+field 14 (Buchungstext): longer than 60
 ```
 
 Messages repeat at most one character of a field, never its content, so they can be logged.
@@ -37,7 +38,7 @@ Match on `ErrorKind`; it is `#[non_exhaustive]`.
 | `AccountLength { max }` | an account longer than the Sachkontenlänge allows |
 | `TooManyBookings` | the 100 000th booking |
 | `Constructor` | `set` on field 1, 2, 7, 8 or 10 |
-| `NoSuchField { count }` | `set` on a field the batch's version lacks |
+| `NoSuchField { count }` | `set` or `check` on a field the batch's version lacks |
 | `Requires { other }` | Leistungsdatum without Datum Zuord. Steuerperiode, or the reverse |
 
 ## Reading

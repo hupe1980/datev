@@ -46,6 +46,9 @@
 //! line 3, field 10 (Belegdatum): outside the period 2028-02-01 – 2028-02-29
 //! ```
 //!
+//! [`Batch::check`] asks the same of one value before it is pushed, so a caller can pick a
+//! fallback per field: `if batch.check(11, reference).is_ok() { reference } else { "UE-7" }`.
+//!
 //! Nothing is repaired: a text is never cut, a character Windows-1252 lacks is never replaced,
 //! and Festschreibung has no default. [`Batch::to_bytes`] cannot fail.
 //!

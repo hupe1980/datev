@@ -70,7 +70,8 @@ assert_eq!(batch.to_bytes(), bytes);
 line 3, field 11 (Belegfeld 1): ' ' at position 3 is not allowed here
 ```
 
-See [Errors](@/docs/errors.md) for every kind.
+To choose a fallback before pushing, ask `batch.check(11, reference)`: the same rule, without
+a booking. See [Errors](@/docs/errors.md) for every kind.
 
 ## Examples
 

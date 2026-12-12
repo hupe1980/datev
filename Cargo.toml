@@ -1,6 +1,6 @@
 [package]
 name = "datev"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.88"
 description = "Write and read DATEV booking batches (EXTF Buchungsstapel): checked against DATEV's rules, Windows-1252, integer cents, byte-identical round trip"

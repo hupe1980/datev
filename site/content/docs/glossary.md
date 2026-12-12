@@ -69,7 +69,7 @@ text = "The booking's date, written `TTMM`. `Booking::date`."
 [[extra.terms]]
 term = "Belegfeld 1"
 en = "document number"
-text = "Usually the invoice number; up to 36 of A–Z a–z 0–9 _ $ & % * + - /. `with_document`."
+text = "Usually the invoice number; up to 36 of A–Z a–z 0–9 _ $ & % * + - /. `with_document`; `check(11, …)` asks first."
 
 [[extra.terms]]
 term = "Buchungstext"

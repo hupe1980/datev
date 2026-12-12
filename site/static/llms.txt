@@ -1,11 +1,11 @@
 # datev
 
-> datev is a Rust library (no_std, no dependency, no unsafe) that writes and reads DATEV booking batches: the EXTF Buchungsstapel (header 700, Formatkategorie 21) a German tax adviser's DATEV software imports. It writes Formatversion 13 in Windows-1252 with CR LF and checks every field before writing (lengths, characters, accounts against the Sachkontenlänge, Belegdatum inside the period); errors name the line, the field number and DATEV's field name and never repeat the value. It reads EXTF and DTVF files of Formatversion 9 to 13, in Windows-1252 or UTF-8 with a byte order mark, and writes them back byte for byte. Amounts are integer cents. Batch::turnover gives debit and credit per account. Licence: MIT OR Apache-2.0. Not affiliated with DATEV eG.
+> datev is a Rust library (no_std, no dependency, no unsafe) that writes and reads DATEV booking batches: the EXTF Buchungsstapel (header 700, Formatkategorie 21) a German tax adviser's DATEV software imports. It writes Formatversion 13 in Windows-1252 with CR LF and checks every field before writing (lengths, characters, accounts against the Sachkontenlänge, Belegdatum inside the period); errors name the line, the field number and DATEV's field name and never repeat the value. Batch::check(field, text) applies the same rule to one value before it is pushed, so a caller can fall back to its own Belegfeld 1 or Buchungstext. It reads EXTF and DTVF files of Formatversion 9 to 13, in Windows-1252 or UTF-8 with a byte order mark, and writes them back byte for byte. Amounts are integer cents. Batch::turnover gives debit and credit per account. Licence: MIT OR Apache-2.0. Not affiliated with DATEV eG.
 
 ## Docs
 
 - [Getting started](https://hupe1980.github.io/datev/docs/getting-started/): install, write a month, read a file
-- [Writing a batch](https://hupe1980.github.io/datev/docs/writing/): the header, the booking setters, what push checks
+- [Writing a batch](https://hupe1980.github.io/datev/docs/writing/): the header, the booking setters, checking a value before pushing, what push checks
 - [Reading a batch](https://hupe1980.github.io/datev/docs/reading/): versions, encodings, round trip, getters
 - [Reconciliation](https://hupe1980.github.io/datev/docs/reconciliation/): turnover per account, Generalumkehr, foreign currency
 - [Errors](https://hupe1980.github.io/datev/docs/errors/): every error kind and its message

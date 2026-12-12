@@ -27,6 +27,10 @@ q = "How do I create a DATEV EXTF export in Rust?"
 a = "Add the datev crate, build a Header with the client, fiscal year start, account length, period, Festschreibung and creation time, create a Batch, push one Booking per line and write batch.to_bytes() to a file named EXTF_….csv. Every value is checked when it is pushed, so the file is complete when it is written."
 
 [[extra.faq]]
+q = "How do I know whether DATEV takes a Belegfeld 1 or a Buchungstext?"
+a = "Ask the batch: batch.check(11, reference) applies the rule push applies to Belegfeld 1 (at most 36 of A–Z a–z 0–9 _ $ & % * + - /), batch.check(14, text) the Buchungstext's (at most 60 characters, all in Windows-1252). Use your own reference when it refuses."
+
+[[extra.faq]]
 q = "Which encoding does DATEV expect?"
 a = "Windows-1252 without a byte order mark, which this crate writes. DATEV also reads UTF-8 when the file starts with the UTF-8 byte order mark; without it, DATEV reads the bytes as Windows-1252, and so does this crate."
 

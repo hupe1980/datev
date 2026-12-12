@@ -248,12 +248,14 @@ impl Booking {
     }
 
     /// Belegfeld 1 (field 11): the document number, up to 36 of `A–Z a–z 0–9 _ $ & % * + - /`.
+    /// [`Batch::check`](crate::Batch::check)`(11, number)` tells beforehand.
     #[must_use]
     pub fn with_document(self, number: &str) -> Self {
         self.put(11, number)
     }
 
-    /// Buchungstext (field 14): up to 60 characters.
+    /// Buchungstext (field 14): up to 60 characters, each in the batch's encoding.
+    /// [`Batch::check`](crate::Batch::check)`(14, text)` tells beforehand.
     #[must_use]
     pub fn with_text(self, text: &str) -> Self {
         self.put(14, text)
@@ -302,6 +304,7 @@ impl Booking {
     ///
     /// Fields 1, 2, 7, 8 and 10 belong to the constructor; setting them, or a field the batch
     /// does not have, makes [`Batch::push`](crate::Batch::push) refuse the booking.
+    /// [`Batch::check`](crate::Batch::check) checks a value before it is set.
     ///
     /// ```
     /// use datev::{Amount, Booking, Date};

@@ -44,6 +44,9 @@ never repeating the value:
 line 3, field 11 (Belegfeld 1): ' ' at position 3 is not allowed here
 ```
 
+To pick a fallback instead, ask first with the same rule: `batch.check(11, "Übergabe 7")`
+refuses, so write your own `UE-7`.
+
 - **Refused, never repaired**: no truncation, no `?` for a character Windows-1252 lacks, no
   default for Festschreibung.
 - **Integer cents**, decimal comma, two decimals. No floats.

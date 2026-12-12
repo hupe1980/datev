@@ -1,6 +1,6 @@
 +++
 title = "Writing a batch"
-description = "The DATEV header and booking fields datev writes, the setters for each, and every rule Batch::new and Batch::push check."
+description = "The DATEV header and booking fields datev writes, the setters for each, and every rule Batch::new, Batch::push and Batch::check apply."
 weight = 20
 
 [extra]
@@ -88,12 +88,28 @@ for invoice in &invoices {
 Belegfeld 1 takes only `A–Z a–z 0–9 _ $ & % * + - /`: `UEB-7`, not `Übergabe 7`. Put prose in
 the Buchungstext.
 
+## Check a value before you push
+
+`batch.check(field, text)` applies `push`'s rule for one field of this batch, so you can pick a
+fallback per field instead of copying DATEV's rules:
+
+```rust
+let document = if batch.check(11, reference).is_ok() { reference } else { "UE-7" };
+let text = if batch.check(14, &name).is_ok() { name.as_str() } else { "Übergabe 7" };
+```
+
+The batch decides: its encoding (a batch read from UTF-8 takes `ł`, a new one does not), its
+Sachkontenlänge for fields 7 and 8, its period for field 10 (`TTMM`). Empty text is fine except
+for fields 1, 2, 7, 8 and 10. Leistungsdatum and Datum Zuord. Steuerperiode belong together;
+only `push` sees both.
+
 ## What push checks
 
 - the amount: 0,01 to 9 999 999 999,99;
 - the accounts: not 0, at most Sachkontenlänge + 1 digits (personal accounts are one longer);
 - the Belegdatum: inside Datum vom … Datum bis;
-- every field: DATEV's type, length and characters; every character in Windows-1252;
+- every field: DATEV's type, length and characters; every character in Windows-1252 — the
+  same rules as `check`;
 - the batch: at most 99 999 bookings.
 
 The first failure is the error, with the line the booking would have. A refused booking leaves

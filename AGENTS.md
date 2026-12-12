@@ -42,8 +42,8 @@ just site        # the documentation site, with live reload
 2. **Exact round trip.** A file read writes back byte for byte, fields not modelled included.
 3. **Integer cents.** No floats in `src/` (CI greps).
 4. **Refuse, never repair.** No truncation, no replacement character, no default for
-   Festschreibung. Every error names the line, the field number and DATEV's field name, and
-   repeats at most one character of the value.
+   Festschreibung. Every error names the field number and DATEV's field name, and the line
+   when there is one (`Batch::check` has none); it repeats at most one character of the value.
 5. **Total.** The reader never panics, runs in linear time, allocates a small multiple of its
    input (`tests/properties.rs` measures it). Fuzzed.
 6. **Small.** No I/O, no clock, no feature without a user.

@@ -36,6 +36,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             .with_text("Zahlung Müller GmbH"),
     )?;
 
+    // A reference DATEV does not take in Belegfeld 1 is replaced by our own, checked first.
+    let reference = "Gutschrift 3/28";
+    let document = if batch.check(11, reference).is_ok() { reference } else { "GS-2028-3" };
+    batch.push(
+        Booking::credit(10002, 8400, Amount::cents(1_190), Date::ymd(2028, 2, 21)?)
+            .with_document(document)
+            .with_text(reference),
+    )?;
+
     // A wrong booking is refused before anything is written, naming the field.
     let late = Booking::debit(10003, 8400, Amount::cents(100), Date::ymd(2028, 3, 1)?);
     if let Err(error) = batch.push(late) {
